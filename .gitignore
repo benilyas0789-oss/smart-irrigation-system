@@ -1,0 +1,8 @@
+.tools/
+.env
+.env.*
+!.env.example
+esp32/src/secrets.h
+node_modules/
+dist/
+*.log
