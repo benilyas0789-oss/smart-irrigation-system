@@ -1,0 +1,18 @@
+{
+  "name": "irriga",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "start": "node backend/server.js",
+    "setup": "node database/setup.js",
+    "seed": "node database/seed.js",
+    "build": "npm run build -w frontend",
+    "test": "node --test backend/test/*.test.mjs",
+    "demo": "node backend/demo.js",
+    "test:integration": "node backend/test/integration.mjs"
+  }
+}
