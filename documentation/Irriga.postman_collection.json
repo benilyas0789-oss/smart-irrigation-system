@@ -1,0 +1,376 @@
+{
+  "info": {
+    "name": "Irriga · API locale",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Définir email et password dans un environnement local. Envoyer Connexion, Profil puis Parcelles. Les commandes pilotent la LED. Ne pas exécuter les suppressions en série."
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:5000/api"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Connexion",
+      "request": {
+        "url": "{{base}}/login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const token = pm.response.code === 200 ? pm.response.json().token : '';",
+              "pm.environment.set('token', token || '');",
+              "pm.test('JWT enregistré dans Irriga Local', function () {",
+              "  pm.expect(Boolean(token && pm.environment.get('token') === token)).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profil",
+      "request": {
+        "url": "{{base}}/me",
+        "method": "GET"
+      }
+    },
+    {
+      "name": "Préférences",
+      "request": {
+        "url": "{{base}}/me",
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notifications\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Parcelles",
+      "request": {
+        "url": "{{base}}/plots",
+        "method": "GET"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const plots = pm.response.code === 200 ? pm.response.json() : [];",
+              "const first = Array.isArray(plots) && plots[0];",
+              "const plotId = first && first._id || '';",
+              "pm.environment.set('plotId', plotId);",
+              "pm.test('Parcelle disponible et plotId enregistré', function () {",
+              "  pm.expect(Boolean(plotId && pm.environment.get('plotId') === plotId)).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Historique et alertes",
+      "request": {
+        "url": "{{base}}/plots/{{plotId}}/history?hours=24",
+        "method": "GET"
+      }
+    },
+    {
+      "name": "Démarrer la LED 10 s",
+      "request": {
+        "url": "{{base}}/plots/{{plotId}}/commands",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"durationSec\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Arrêter la LED",
+      "request": {
+        "url": "{{base}}/plots/{{plotId}}/commands",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"durationSec\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Événements",
+      "request": {
+        "url": "{{base}}/events",
+        "method": "GET"
+      }
+    },
+    {
+      "name": "Utilisateurs",
+      "request": {
+        "url": "{{base}}/users",
+        "method": "GET"
+      }
+    },
+    {
+      "name": "Utilisateurs · Créer",
+      "request": {
+        "url": "{{base}}/users",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"compte@example.test\",\n  \"password\": \"{{userPassword}}\",\n  \"name\": \"Compte test\",\n  \"role\": \"USER\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200)pm.environment.set('usersId',pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Utilisateurs · Modifier",
+      "request": {
+        "url": "{{base}}/users/{{usersId}}",
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"compte@example.test\",\n  \"password\": \"{{userPassword}}\",\n  \"name\": \"Compte test\",\n  \"role\": \"USER\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Utilisateurs · Supprimer",
+      "request": {
+        "url": "{{base}}/users/{{usersId}}",
+        "method": "DELETE"
+      }
+    },
+    {
+      "name": "Cartes",
+      "request": {
+        "url": "{{base}}/devices",
+        "method": "GET"
+      }
+    },
+    {
+      "name": "Cartes · Créer",
+      "request": {
+        "url": "{{base}}/devices",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"esp32-02\",\n  \"name\": \"Serre\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200)pm.environment.set('devicesId',pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cartes · Modifier",
+      "request": {
+        "url": "{{base}}/devices/{{devicesId}}",
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deviceId\": \"esp32-02\",\n  \"name\": \"Serre\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Cartes · Supprimer",
+      "request": {
+        "url": "{{base}}/devices/{{devicesId}}",
+        "method": "DELETE"
+      }
+    },
+    {
+      "name": "Parcelles · Créer",
+      "request": {
+        "url": "{{base}}/plots",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Serre\",\n  \"deviceId\": \"esp32-02\",\n  \"mode\": \"manual\",\n  \"minimum\": 35,\n  \"target\": 50,\n  \"secondsPerPoint\": 1,\n  \"users\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===200)pm.environment.set('plotsId',pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parcelles · Modifier",
+      "request": {
+        "url": "{{base}}/plots/{{plotsId}}",
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Serre\",\n  \"deviceId\": \"esp32-02\",\n  \"mode\": \"manual\",\n  \"minimum\": 35,\n  \"target\": 50,\n  \"secondsPerPoint\": 1,\n  \"users\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Parcelles · Supprimer",
+      "request": {
+        "url": "{{base}}/plots/{{plotsId}}",
+        "method": "DELETE"
+      }
+    }
+  ]
+}

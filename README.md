@@ -1,44 +1,43 @@
-# Smart Irrigation Management System
+# Irriga
 
-**Sujet 01 · Équipe A · Ilias Hammanou et Ilyas Benallal**
+Irriga suit l’humidité du sol, la température et l’humidité de l’air par parcelle. Depuis le tableau de bord, l’utilisateur consulte les alertes, choisit une durée et commande une LED qui représente la pompe. Une confirmation MQTT indique si la carte a appliqué la commande.
 
-Le projet aide à décider quand arroser chaque parcelle et pendant combien de temps. L’ESP32 relève la température de l’air et l’humidité du sol. Une LED représente la pompe sur le prototype.
+## Essayer l’application
 
-## Architecture prévue
+Prérequis testés sous Windows : Node.js 26, MongoDB local sur le port 27017 et Mosquitto 2.1 installé dans `C:\Program Files\Mosquitto`. Exécuter à la racine.
 
-- **ESP32** — Mesure de température et d’humidité de l’air avec le DHT11, sonde d’humidité du sol à intégrer, commande de la LED et mode simulation.
-- **Mosquitto** — Comptes distincts pour la carte et le serveur. Les échanges utilisent le préfixe `kit-esp32/01/A/teamA/esp32-01/`.
-- **Node.js, Express et MongoDB** — Contrôle des accès, calcul des recommandations et conservation des mesures, alertes et cycles.
-- **React** — Suivi des parcelles en temps réel, historique et commandes pour les utilisateurs autorisés.
+```sh
+npm ci
+npm run build
+npm run demo
+```
 
-## Avancement du binôme
+Ouvrir [la démonstration](http://127.0.0.1:5050) et utiliser le mot de passe temporaire affiché dans le terminal avec `admin@irriga.test` ou `user@irriga.test`. L’avatar ouvre le profil et la déconnexion. Le simulateur publie toutes les deux secondes. Les écrans se rafraîchissent toutes les quatre secondes.
 
-Les premiers essais de la LED, du DHT11 et du Wi-Fi ont été réalisés séparément. La base locale `smart_irrigation` contient la collection `measurements`. Les tests MQTT sur le poste de développement ont confirmé les échanges dans les deux sens avec authentification. Le broker écoute uniquement sur `127.0.0.1`. La communication avec la carte via le réseau local reste à tester.
+La démo crée une base MongoDB temporaire distincte et un broker authentifié sur le port 31885, limité à la machine locale. Les mesures sont simulées et aucune commande ne rejoint la carte physique. Arrêter avec Ctrl+C pour fermer les services de démonstration et supprimer la base temporaire.
 
-## Quand arroser ?
+## Utiliser le kit
 
-Exemple pédagogique pour une parcelle avec un seuil de 35 %, une cible de 50 % et une seconde par point d’humidité. À 30 %, le déficit est de 20 points. Le système recommande donc 20 secondes. À 35 % ou plus, aucun nouveau départ. En automatique, une mesure à 50 % ou plus pendant l’arrosage demande un arrêt anticipé.
+1. Installer les dépendances avec `npm ci`, puis compiler l’interface avec `npm run build`. Suivre la [configuration locale et la création du premier administrateur](database/documentation.md).
+2. Préparer les [droits MQTT](documentation/mqtt.md) et le [firmware ESP32](esp32/README.md). Vérifier les broches et calibrer la sonde. Le broker doit être accessible depuis le réseau du kit.
+3. Lancer `npm start` et ouvrir [Irriga](http://127.0.0.1:5000). Le serveur Express fournit aussi les fichiers React compilés.
+4. Créer un utilisateur dans **Administration** et lui affecter une parcelle. En mode manuel, demander un arrosage et vérifier l’accusé ainsi que le cycle dans **Historique**.
 
-La durée vaut le déficit multiplié par le nombre de secondes par point, arrondi à la seconde supérieure et plafonné à 60 s. Le coefficient est à calibrer par parcelle. En simulation, la valeur de départ correspond à une hausse de 5 points toutes les 5 s. Après un arrêt, attendre 30 s avant de réévaluer un départ. Le mode manuel conserve la recommandation et laisse la décision à l’utilisateur.
+## Comment la durée est calculée
 
-## Suite du projet
+Sous le seuil configuré, la recommandation correspond au déficit par rapport à la cible multiplié par un coefficient en secondes par point, arrondi à la seconde supérieure et plafonné à 60 s. À 30 % pour un seuil de 35 %, une cible de 50 % et une seconde par point, Irriga conseille 20 s. Le coefficient est à calibrer. Le mode automatique demande aussi l’arrêt si la cible est atteinte. Après un arrêt, le système attend 30 s avant un nouveau départ.
 
-| Jalon | Travail restant |
-| --- | --- |
-| L1 | Renseigner les paramètres du kit, vérifier sur carte et conserver les preuves MQTT et LED. |
-| L2 | Relier le calcul au client MQTT.js, gérer les commandes en attente, enregistrer mesures, cycles et alertes dans MongoDB. Ajouter Express, JWT, bcrypt, seed ADMIN, autorisations par parcelle, audit et Postman. |
-| L3 | Créer les espaces React ADMIN et USER, les courbes filtrables, le badge de source, les commandes et les alertes. |
-| Final | Vérifier les accès interdits et les pannes, finir le boîtier, les rapports, les diagrammes et la vidéo. |
+## Architecture et tests
 
-## Repères pour les prochains ajouts
+- **ESP32 et Mosquitto** — Télémétrie, commandes, accusés et détection des déconnexions.
+- **Express et MongoDB** — JWT de quatre heures, mots de passe bcrypt, autorisations par parcelle, [collections et index](database/collections-et-index.md).
+- **React et Recharts** — Tableau de bord, historique, alertes, profils et administration en français.
+- [Collection Postman](documentation/Irriga.postman_collection.json) · [Diagrammes](documentation/diagrammes/analyse.md)
 
-Le premier commit présente le projet. Les fichiers de travail seront intégrés au fil des validations du binôme.
+Dans Postman, importer le fichier JSON et sélectionner un environnement local avec les variables privées `email` et `password`. Exécuter **Connexion**, **Profil**, puis **Parcelles** pour obtenir le jeton et l’identifiant de la première parcelle accessible. Vérifier la parcelle avant de commander la LED. Les requêtes de création et de modification de compte utilisent aussi `userPassword`. Exécuter les requêtes une à une, car la collection inclut des suppressions.
 
-| Fichier | Contenu |
-| --- | --- |
-| `esp32/README.md` | Configuration Wi-Fi et MQTT de la carte |
-| `documentation/mqtt.md` | Topics, exemples JSON et contrôle de la LED |
-| `documentation/diagrammes/analyse.md` | Cas d’utilisation et architecture cible |
-| `backend/src/services/irrigation.mjs` | Calcul de la durée conseillée |
+`npm test` vérifie les règles d’irrigation. `npm run test:integration` lance une démo isolée pour tester les droits, le transport MQTT, les commandes et les alertes. Arrêter toute démo existante avant ce test. Il inclut une attente réelle de 30 s entre deux cycles.
 
-Une fois les tests intégrés, exécuter `node --test backend/test/irrigation.test.mjs` depuis la racine avec Node.js 20 ou supérieur. Le calcul est testé isolément avant son raccordement au client MQTT.
+## Contributeurs
+
+Ilias Hammanou et Ilyas Benallal.
