@@ -75,8 +75,11 @@ api.get('/plots/:id/history', async (req, res) => {
     .enum(['1', '24', '168', '720'])
     .parse(req.query.hours || '24')
   const hours = Number(period)
+  const source = z.enum(['real', 'simulated']).optional().parse(req.query.source)
+    ?? p.latest?.source ?? 'real'
   const filter = {
     plotId: p._id,
+    source,
     at: { $gte: new Date(Date.now() - hours * 3600000) },
   }
   const groups = await col('measurements')
@@ -115,7 +118,7 @@ api.get('/plots/:id/history', async (req, res) => {
     list('irrigationCycles', mine),
     list('alerts', { plotId: p._id, $or: [{ open: true }, { at: filter.at }] }),
   ])
-  res.json({ groups, commands, cycles, alerts, distribution })
+  res.json({ source, groups, commands, cycles, alerts, distribution })
 })
 api.get('/events', async (req, res) =>
   res.json(

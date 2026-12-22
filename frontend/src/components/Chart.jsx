@@ -20,7 +20,8 @@ export default function Chart({
   plot,
   hours,
   setHours,
-  history = false,
+  source,
+  setSource,
 }) {
   const [metric, setMetric] = useState('soilMoisture')
   const soil = metric === 'soilMoisture'
@@ -42,6 +43,13 @@ export default function Chart({
     <section className="chart">
       <div className="row">
         <h2>{labels[metric]}</h2>
+        {setSource && (
+          <select aria-label="Source de l’historique" value={source}
+            onChange={(e) => setSource(e.target.value)}>
+            <option value="real">Données réelles</option>
+            <option value="simulated">Données simulées</option>
+          </select>
+        )}
         <select
           aria-label="Période"
           value={hours}
@@ -54,7 +62,7 @@ export default function Chart({
           ))}
         </select>
       </div>
-      {history && (
+      {setSource && (
         <div className="tabs">
           {Object.entries(labels).map(([key, title]) => (
             <button

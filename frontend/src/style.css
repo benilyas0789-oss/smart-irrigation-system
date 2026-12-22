@@ -317,6 +317,13 @@ em {
   background: var(--accent);
   opacity: 1;
 }
+.chart .row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chart .row h2 {
+  margin-right: auto;
+}
 .chart .tabs {
   margin-top: 18px;
   width: fit-content;

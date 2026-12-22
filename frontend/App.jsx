@@ -82,6 +82,7 @@ export default function App() {
 function Workspace({ logout }) {
   const [page, go] = useState('Tableau de bord'),
     [hours, period] = useState('24'),
+    [historySource, setHistorySource] = useState(''),
     [selected, choose] = useState('')
   const [data, set] = useState(null),
     [busy, wait] = useState(false),
@@ -93,8 +94,10 @@ function Workspace({ logout }) {
     try {
       const [user, plots] = await Promise.all([api('me'), api('plots')])
       const plot = plots.find((p) => p._id === selected) || plots[0]
+      const query = new URLSearchParams({ hours })
+      if (page === 'Historique' && historySource) query.set('source', historySource)
       const history = plot
-        ? await api('plots/' + plot._id + '/history?hours=' + hours)
+        ? await api('plots/' + plot._id + '/history?' + query)
         : null
       const events = page === 'Profil' ? await api('events') : []
       if (number === generation.current) {
@@ -112,7 +115,7 @@ function Workspace({ logout }) {
       clearInterval(t)
       generation.current++
     }
-  }, [selected, hours, page])
+  }, [selected, hours, page, historySource])
   useEffect(() => {
     if (message) {
       const t = setTimeout(() => notify(''), 4500)
@@ -246,6 +249,7 @@ function Workspace({ logout }) {
                   value={plot._id}
                   onChange={(e) => {
                     choose(e.target.value)
+                    setHistorySource('')
                     set(null)
                   }}
                 >
@@ -267,7 +271,7 @@ function Workspace({ logout }) {
                         ? 'ESP32 en ligne'
                         : 'ESP32 hors ligne'}
                 </span>
-                {plot.latest && (
+                {page === 'Tableau de bord' && plot.latest && (
                   <span className="status">
                     {plot.latest.source === 'simulated' ? (
                       <>
@@ -286,6 +290,7 @@ function Workspace({ logout }) {
               page={page}
               plot={problem ? { ...plot, live: false } : plot}
               history={history}
+              setHistorySource={setHistorySource}
               hours={hours}
               setHours={period}
             />

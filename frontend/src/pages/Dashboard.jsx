@@ -3,7 +3,7 @@ import { Sprout, Thermometer, Droplet } from 'lucide-react'
 import Chart from '../components/Chart'
 import Pump from '../components/Pump'
 import { fmt, time, origin } from '../services/api'
-export default function Dashboard({ plot, history, hours, setHours, page }) {
+export default function Dashboard({ plot, history, hours, setHours, page, setHistorySource }) {
   const r = plot.latest
   const chart = { plot, data: history.groups, hours, setHours }
   const items = [
@@ -26,13 +26,7 @@ export default function Dashboard({ plot, history, hours, setHours, page }) {
   if (page === 'Historique')
     return (
       <>
-        <Chart {...chart} history />
-        {history.groups.some((g) => g.sources.includes('simulated')) && (
-          <small>
-            Cette période contient des mesures simulées. Survolez la courbe pour
-            repérer les moyennes concernées.
-          </small>
-        )}
+        <Chart {...chart} source={history.source} setSource={setHistorySource} />
         <section>
           <h2>Répartition de l’humidité du sol</h2>
           <div className="buckets">
@@ -109,7 +103,7 @@ export default function Dashboard({ plot, history, hours, setHours, page }) {
         ))}
       </div>
       <div className="grid">
-        <Chart {...chart} />
+        <Chart {...chart} data={history.source === r?.source ? history.groups : []} />
         <Pump key={plot._id} plot={plot} />
       </div>
       {r && (
