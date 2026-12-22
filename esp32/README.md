@@ -20,7 +20,13 @@ Vérifier où sont raccordés les fils VCC des deux capteurs. Le firmware laisse
 2. Si `src/secrets.h` est absent, y copier [le modèle](config/secrets.example.h). Remplir les champs dans la copie uniquement. Groupe A, équipe teamA, compte esp32_teamA, appareil esp32-01. BROKER doit correspondre à l’adresse LAN du PC après activation de son accès local. Le service limité à 127.0.0.1 est inaccessible depuis la carte. Utiliser un identifiant de carte unique et des noms d’équipe et de carte alphanumériques avec tirets. Ne jamais partager les mots de passe dans le dépôt.
 3. Prévoir un Mosquitto authentifié sur un réseau de TP isolé. Le port 1883 utilisé ici transporte les données en clair. Le montage actuel ne convient pas à un broker public. Appliquer les [droits par topic](../documentation/mqtt.md).
 4. Ouvrir `src/src.ino` dans Arduino IDE. Le code se trouve dans l’onglet `main.ino`. Sélectionner la carte et son port, puis téléverser. Moniteur série à 115200 bauds. L’horloge doit se synchroniser par NTP avant la première publication.
-5. Commencer avec `SIMULATE = true`. Pour les sondes réelles, relever les valeurs brutes de la sonde en milieu sec et humide, remplacer DRY et WET (ici DRY > WET), choisir `SIMULATE = false` et téléverser à nouveau. Les valeurs de calibration fournies sont indicatives.
+5. Le prototype utilise actuellement `SIMULATE = false`. Pour un essai sans capteurs, choisir `true` puis téléverser. Pour revenir aux mesures réelles, remettre `false` et téléverser de nouveau.
+
+## Étalonnage du sol
+
+Le [programme d’étalonnage](Etalonnage/Etalonnage.ino) lit les sondes en local à 115200 bauds et maintient la sortie pompe inactive. Pendant cet essai la carte ne publie plus sur MQTT. Relever des séries stables à profondeur identique en sol sec puis humide et reporter les valeurs dans `main.ino` avant de téléverser de nouveau `src.ino`.
+
+Le réglage actuel est provisoire. Quatre relevés humides (684, 597, 679 et 752) donnent une moyenne de 678, arrondie à 680 pour `WET`. La valeur `DRY = 3200` reste à mesurer en sol sec. Les 4095 obtenus dans l’air indiquent une saturation. Le pourcentage affiché représente une échelle relative entre les deux bornes.
 
 ## Vérifications sur le prototype
 

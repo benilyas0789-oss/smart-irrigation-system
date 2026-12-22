@@ -5,13 +5,14 @@
 #include <time.h>
 #include "secrets.h"
 
-constexpr bool SIMULATE = true;
+constexpr bool SIMULATE = false;
 // ESP32 DevKit V1 : vérifier le câblage avant le téléversement.
 constexpr int LED_PIN = 18, SOIL_PIN = 34, TEMP_PIN = 4;
 constexpr int STATUS_LED = 2, ALERT_LED = 19;
 constexpr uint8_t DHT_MODEL = DHT22;
 // GPIO 32 reste libre en attendant la vérification de l'alimentation.
-constexpr int DRY = 3200, WET = 1400;
+// Étalonnage provisoire : sol humide mesuré, sol sec à confirmer.
+constexpr int DRY = 3200, WET = 680;
 static_assert(DRY > WET, "Verifier la calibration");
 const char* sourceName = SIMULATE ? "simulated" : "real";
 DHT sensor(TEMP_PIN, DHT_MODEL);
