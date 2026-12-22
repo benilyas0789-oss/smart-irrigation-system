@@ -2,6 +2,41 @@
 
 Irriga suit l’humidité du sol, la température et l’humidité de l’air par parcelle. Depuis le tableau de bord, l’utilisateur consulte les alertes, choisit une durée et commande une LED qui représente la pompe. Une confirmation MQTT indique si la carte a appliqué la commande.
 
+![La sonde dans la terre, l’ESP32 alimenté par USB et la plaque d’essai avec ses deux LED](documentation/photos-prototype/vue-ensemble.png)
+
+*Prototype de l’équipe A · Sujet 01. La sonde plonge dans le bac de terre. La carte et la plaque d’essai restent à l’extérieur du bac.*
+
+## Du sol au tableau de bord
+
+Toutes les cinq secondes, l’ESP32 transmet les mesures à Mosquitto. Le serveur les enregistre dans MongoDB et calcule une durée d’arrosage si le sol est sous le seuil de la parcelle. En mode automatique, il envoie la commande à la carte. En mode manuel, l’utilisateur choisit la durée dans l’interface.
+
+| Élément | Broche ESP32 | Rôle dans le prototype |
+| --- | --- | --- |
+| Sonde de sol, sortie AO | GPIO 34 | Mesure relative de l’humidité du sol |
+| DHT22 | GPIO 4 | Température et humidité de l’air |
+| LED verte | GPIO 18 | Représente la pompe en marche |
+| LED rouge | GPIO 19 | Signale une erreur de lecture des capteurs |
+
+### Lire les deux voyants de la plaque d’essai
+
+| Pompe en marche · GPIO 18 | Défaut de mesure · GPIO 19 |
+| :--- | :--- |
+| ![LED verte allumée à côté du couvercle transparent](documentation/photos-prototype/led-pompe.png) | ![LED rouge externe allumée après le retrait de la sonde](documentation/photos-prototype/led-alerte.png) |
+| La LED verte s’allume pendant la commande manuelle de 10 s, puis s’éteint à l’échéance. | Après le retrait de la sonde, la LED rouge s’allume. La sortie pompe reste éteinte. |
+
+Les petits voyants rouges du module de sol, visibles à gauche, sont indépendants de la LED d’alerte. Un sol sous le seuil peut déclencher un arrosage automatique. Une mesure invalide entraîne l’arrêt de la sortie pompe.
+
+Lors des essais, nous avons ajouté l’eau à la main. La LED permet de vérifier la commande et sa durée. La borne sèche de la sonde reste à étalonner dans la terre.
+
+[Voir le câblage](documentation/photos-prototype/esp32-cablage.png) · [Essai en sol humide](documentation/photos-prototype/essai-sol-humide.png) · [Sonde après arrosage](documentation/photos-prototype/sonde-apres-arrosage.png)
+
+## Rapports et démonstration
+
+- [Rapport fonctionnel](documentation/rapports/Irriga-01-fonctionnel.docx) — profils, tableau de bord et essais d’arrosage.
+- [Rapport conceptuel](documentation/rapports/Irriga-02-conceptuel.docx) — architecture, séquences et modèle de données.
+- [Rapport technique](documentation/rapports/Irriga-03-technique.docx) — montage, étalonnage, API, persistance et résultats des essais.
+- [Scénario de démonstration](documentation/demonstration.md) — parcours ADMIN et USER, commande de la LED, contrôle d’accès et perte de liaison.
+
 ## Essayer l’application
 
 Prérequis testés sous Windows : Node.js 26, MongoDB local sur le port 27017 et Mosquitto 2.1 installé dans `C:\Program Files\Mosquitto`. Exécuter à la racine.
@@ -22,6 +57,10 @@ La démo crée une base MongoDB temporaire distincte et un broker authentifié s
 2. Préparer les [droits MQTT](documentation/mqtt.md) et le [firmware ESP32](esp32/README.md). Vérifier les broches et calibrer la sonde. Le broker doit être accessible depuis le réseau du kit.
 3. Lancer `npm start` et ouvrir [Irriga](http://127.0.0.1:5000). Le serveur Express fournit aussi les fichiers React compilés.
 4. Créer un utilisateur dans **Administration** et lui affecter une parcelle. En mode manuel, demander un arrosage et vérifier l’accusé ainsi que le cycle dans **Historique**.
+
+## Consulter les mesures
+
+Le tableau de bord trace uniquement les mesures de même origine que le dernier relevé de la parcelle. Dans **Historique**, choisir **Données réelles** ou **Données simulées** pour filtrer les courbes, la répartition, les cycles et les commandes. Les alertes des deux sources restent visibles dans **Alertes**. L’API accepte le paramètre facultatif `source=real` ou `source=simulated` sur la route d’historique.
 
 ## Comment la durée est calculée
 
