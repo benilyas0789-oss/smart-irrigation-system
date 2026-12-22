@@ -79,4 +79,15 @@ Dans Postman, importer le fichier JSON et sélectionner un environnement local a
 
 ## Contributeurs
 
-Ilias Hammanou et Ilyas Benallal.
+Nous avons travaillé en binôme tout au long du projet. Voici comment nous avons réparti le travail.
+
+| Tâche | Ilyas Benallal | Ilias Hammanou |
+| --- | :---: | :---: |
+| Développement du backend | 50 % | 50 % |
+| Développement du frontend | 50 % | 50 % |
+| Tests du système | 50 % | 50 % |
+| Photographies du prototype | 50 % | 50 % |
+| Enregistrement des vidéos | 50 % | 50 % |
+| Captures d’écran du site pendant les essais | 50 % | 50 % |
+
+Ilyas Benallal a pris en charge la base de données MongoDB ainsi que les tests et la documentation de l’API dans Postman. Ilias Hammanou a réalisé le câblage du prototype ESP32 et rédigé le script de la vidéo de démonstration.
